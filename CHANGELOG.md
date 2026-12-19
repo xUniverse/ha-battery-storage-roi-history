@@ -1,5 +1,12 @@
 # Marstek ROI History
 
+## 2.1.0
+
+- Show Marstek ROI History under Integrations in the solar and batteries category. Existing entries keep the same domain and no new setup is required.
+- Use Home Assistant entity translations for all 17 sensors and the binary sensor. Provide German and English names for the four ROI Summary attributes.
+- Keep existing unique IDs, statistics units, calculations and stored tariff values. User-defined names still take precedence.
+- Add tests for German and English names, translation keys and custom names after reload.
+
 ## 2.0.0
 
 - Renamed Battery Storage ROI History while preserving the repository, integration domain, config entries and entity unique IDs.

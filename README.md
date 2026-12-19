@@ -8,6 +8,14 @@
 
 **Was spart dein Batteriespeicher seit der Inbetriebnahme?** Aus zwei Energiezählern in Home Assistant berechnet die Integration alle fünf Minuten die Ersparnis, den Wirkungsgrad und die voraussichtliche Amortisation. Die Berechnung läuft lokal. Sie steuert den Speicher nicht und benötigt keinen eigenen Cloud-Zugang.
 
+### Neu in Version 2.1
+
+**Marstek ROI History** erscheint jetzt unter **Einstellungen → Geräte & Dienste → Integrationen**. Der bisherige Eintrag aus **Helfer** wird nach dem Neustart dort angezeigt. Bitte den vorhandenen Eintrag behalten. Eine erneute Einrichtung ist nicht erforderlich.
+
+Bei deutscher Systemsprache in Home Assistant erscheinen alle 17 Sensoren und der Binärsensor auf Deutsch. Auch die vier Zusatzangaben in der **Amortisationsübersicht** haben deutsche Bezeichnungen. Eigene Anzeigenamen und feste Kartentitel haben Vorrang.
+
+**Update von 2.0** – Aktualisiere die Integration über HACS und starte Home Assistant neu. Behalte den vorhandenen Eintrag. Bestehende Entitäts-IDs, Maßeinheiten und die gespeicherte Tarifberechnung bleiben erhalten. Dadurch können technische IDs und Einheiten wie `cycles/day` weiterhin englisch aussehen.
+
 ### In HACS installieren
 
 1. [Repository in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=xUniverse&repository=ha-battery-storage-roi-history&category=integration) oder in **HACS → ⋮ → Benutzerdefinierte Repositories** diese URL als **Integration** eintragen.
@@ -52,21 +60,23 @@ Werte ohne Einheit oder mit € bzw. EUR gelten als Euro je kWh. Auch null und n
 Die Integration verarbeitet Preisänderungen sofort anhand des zuletzt gemeldeten Entladezählers. Sie speichert Zählerstand, bisherige Bezugskostenersparnis und Tarif lokal pro Eintrag. Der nächste Zählerzuwachs zählt zum neuen Preis. Auch bei einer Änderung des Festpreises oder einem Wechsel der Preisquelle bleiben frühere Beträge erhalten. Die reguläre Anzeige aktualisiert sich alle fünf Minuten sowie bei einem Preiswechsel.
 
 - **Erste Einrichtung** – Bereits entladene Energie seit dem Startstand wird einmalig mit dem ersten gültigen Tarif bewertet. Frühere Tarife lassen sich daraus nicht rekonstruieren. Für einen genauen Neustart wähle die heutigen Zählerstände und das heutige Datum.
-- **Messgrenzen** – Innerhalb eines Zählerintervalls ist der genaue Zeitpunkt der Entladung unbekannt. Bei fehlendem Preis zeigt **Inputs OK** den Fehler an. Für den Ausfall gilt der letzte gültige Tarif. Ohne ersten gültigen Preis wartet die Auswertung. Ändert sich der Preis bei fehlendem Zähler, gilt ab dem letzten Stand der neue Preis. Bei einem während eines Neustarts erkannten Preiswechsel wird die Differenz bis zum ersten empfangenen Stand zum zuletzt gespeicherten Preis geschätzt, sofern der Stand schon beim Neustart vorliegt. Mehrere Wechsel während der Offlinezeit sind nicht rekonstruierbar.
-- **ROI Summary** – In den Attributen stehen die Preisquelle, der aktuelle Preis und der nach entladenen kWh gewichtete Durchschnitt. `estimated_price_intervals` bleibt bei erkannten Schätzungen aktiv. Das Attribut erfasst keine unbemerkten Lücken und keine Zeit vor der Einrichtung.
+- **Messgrenzen** – Innerhalb eines Zählerintervalls ist der genaue Zeitpunkt der Entladung unbekannt. Bei fehlendem Preis zeigt **Eingangswerte gültig** den Fehler an. Für den Ausfall gilt der letzte gültige Tarif. Ohne ersten gültigen Preis wartet die Auswertung. Ändert sich der Preis bei fehlendem Zähler, gilt ab dem letzten Stand der neue Preis. Bei einem während eines Neustarts erkannten Preiswechsel wird die Differenz bis zum ersten empfangenen Stand zum zuletzt gespeicherten Preis geschätzt, sofern der Stand schon beim Neustart vorliegt. Mehrere Wechsel während der Offlinezeit sind nicht rekonstruierbar.
+- **Amortisationsübersicht** – In den Attributen stehen die Preisquelle, der aktuelle Preis und der nach entladenen kWh gewichtete Durchschnitt. `estimated_price_intervals` bleibt bei erkannten Schätzungen aktiv. Das Attribut erfasst keine unbemerkten Lücken und keine Zeit vor der Einrichtung.
 
 ### Verlauf und Grenzen
 
-- 17 Sensoren und der Binärsensor **Inputs OK** gehören zu einem Gerät. 12 Kennzahlen verwenden `measurement`, die beiden Energiemengen seit dem Start `total_increasing`. Für Langzeitstatistiken muss der Recorder die Entitäten erfassen. Das Startdatum erzeugt keine rückwirkenden Messpunkte.
-- Bei ungültigen Werten werden die Sensoren unverfügbar und **Inputs OK** schaltet aus. Prüfe Einheit, Startstände und Zählerauswahl. Auch ein Rückgang gegenüber dem letzten gültigen Wertepaar wird während der Laufzeit erkannt. Der letzte gespeicherte Entladestand bleibt auch nach einem Neustart maßgeblich. Echte Zählerwechsel und Resets erfordern eine manuelle Prüfung. Ein geänderter Entlade-Startstand setzt nach ausdrücklicher Bestätigung die Tarifberechnung zurück. Geänderte Startwerte können Sprünge in der Statistik verursachen.
+- 17 Sensoren und der Binärsensor **Eingangswerte gültig** gehören zu einem Gerät. 12 Kennzahlen verwenden `measurement`, die beiden Energiemengen seit dem Start `total_increasing`. Für Langzeitstatistiken muss der Recorder die Entitäten erfassen. Das Startdatum erzeugt keine rückwirkenden Messpunkte.
+- Bei ungültigen Werten werden die Sensoren unverfügbar und **Eingangswerte gültig** schaltet aus. Prüfe Einheit, Startstände und Zählerauswahl. Auch ein Rückgang gegenüber dem letzten gültigen Wertepaar wird während der Laufzeit erkannt. Der letzte gespeicherte Entladestand bleibt auch nach einem Neustart maßgeblich. Echte Zählerwechsel und Resets erfordern eine manuelle Prüfung. Ein geänderter Entlade-Startstand setzt nach ausdrücklicher Bestätigung die Tarifberechnung zurück. Geänderte Startwerte können Sprünge in der Statistik verursachen.
 - Die Rechnung setzt PV-Überschuss als Ladequelle und vermiedenen Netzbezug bei der Entladung voraus. Netzladung und unterschiedliche Ladezustände an den Zeitraumgrenzen können das Ergebnis verzerren. Die Einspeisevergütung ist weiterhin ein fester Satz für die gesamte geladene Energie. Gespeicherte Messpunkte bleiben erhalten.
 - Die Prognose nutzt die mittlere tägliche Nettoersparnis. Solange die Investition offen und der Tageswert nicht positiv ist, bleibt das Datum unbekannt. Bei bereits erreichter Amortisation zeigt die Integration den heutigen Tag an. Der genaue historische Zeitpunkt wird nicht ermittelt.
 
-**Update von Battery Storage ROI History 1.x** – Sichere deine Konfiguration und ersetze die Dateien im bestehenden Ordner. Behalte den vorhandenen Eintrag. Nach dem ersten gültigen Messwert mit dem bisherigen Festpreis kannst du die Preisentität unter **Konfigurieren** auswählen. Löschen des Eintrags entfernt auch die gespeicherte Tarifberechnung. Domain und eindeutige Entitätskennungen bleiben erhalten. Prüfe nach dem Neustart **Inputs OK**. Die ursprüngliche Integration `battery_storage_roi` bleibt eigenständig.
+**Update von Battery Storage ROI History 1.x** – Sichere deine Konfiguration und ersetze die Dateien im bestehenden Ordner. Behalte den vorhandenen Eintrag. Nach dem ersten gültigen Messwert mit dem bisherigen Festpreis kannst du die Preisentität unter **Konfigurieren** auswählen. Löschen des Eintrags entfernt auch die gespeicherte Tarifberechnung. Domain und eindeutige Entitätskennungen bleiben erhalten. Prüfe nach dem Neustart **Eingangswerte gültig**. Die ursprüngliche Integration `battery_storage_roi` bleibt eigenständig.
 
 ## English
 
 **How much has your battery saved?** This local Home Assistant integration estimates net savings, efficiency and payback every five minutes. It reads existing sensors and sends no commands to your battery.
+
+**Upgrading from 2.0** – Update via HACS and restart Home Assistant. Find the existing entry under **Settings → Devices & services → Integrations**. It was listed under **Helpers** in 2.0. Keep it and avoid adding a duplicate. All 18 entities and the four ROI Summary attribute labels support German and English. Existing entity IDs, units, custom names and accumulated savings are preserved.
 
 1. [Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=xUniverse&repository=ha-battery-storage-roi-history&category=integration) or add `https://github.com/xUniverse/ha-battery-storage-roi-history` under **HACS → ⋮ → Custom repositories** as an **Integration**.
 2. Download **Marstek ROI History**, restart Home Assistant and select **Settings → Devices & services → Add integration**. For a manual install, copy the complete `custom_components/battery_storage_roi_history` folder into your Home Assistant configuration before restarting.
