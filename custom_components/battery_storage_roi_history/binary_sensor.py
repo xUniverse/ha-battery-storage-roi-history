@@ -24,9 +24,9 @@ class BaseRoiBinary(BinarySensorEntity):
     def device_info(self):
         return {
             "identifiers": {(DOMAIN, self.entry.entry_id)},
-            "name": self.entry.title or "Battery Storage ROI History",
+            "name": self.entry.title or "Marstek ROI History",
             "manufacturer": "Custom",
-            "model": "Battery Storage ROI History Virtual Device",
+            "model": "Marstek ROI History Virtual Device",
         }
 
     @property
@@ -44,7 +44,7 @@ class BaseRoiBinary(BinarySensorEntity):
 
     @property
     def _prefix(self) -> str:
-        return self.entry.title or "Battery Storage"
+        return self.entry.title or "Marstek ROI History"
 
 
 class InputsOkBinarySensor(BaseRoiBinary):

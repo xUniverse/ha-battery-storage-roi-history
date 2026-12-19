@@ -56,9 +56,9 @@ class BaseRoiSensor(SensorEntity):
     def device_info(self):
         return {
             "identifiers": {(DOMAIN, self.entry.entry_id)},
-            "name": self.entry.title or "Battery Storage ROI History",
+            "name": self.entry.title or "Marstek ROI History",
             "manufacturer": "Custom",
-            "model": "Battery Storage ROI History Virtual Device",
+            "model": "Marstek ROI History Virtual Device",
         }
 
     @property
@@ -82,10 +82,22 @@ class BaseRoiSensor(SensorEntity):
 
     @property
     def _prefix(self) -> str:
-        return self.entry.title or "Battery Storage"
+        return self.entry.title or "Marstek ROI History"
 
 
 class RoiSummarySensor(BaseRoiSensor):
+    @property
+    def extra_state_attributes(self):
+        d = self.coordinator.data or {}
+        return {
+            "grid_price_entity": d.get("price_entity"),
+            "current_grid_price_eur_per_kwh": d.get("grid_price"),
+            "weighted_grid_price_eur_per_kwh": round(d["weighted_price"], 7)
+            if d.get("weighted_price") is not None
+            else None,
+            "estimated_price_intervals": d.get("estimated"),
+        }
+
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     @property

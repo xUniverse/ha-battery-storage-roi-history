@@ -1,6 +1,6 @@
 {
   "domain": "battery_storage_roi_history",
-  "name": "Battery Storage ROI History",
+  "name": "Marstek ROI History",
   "codeowners": ["@xUniverse"],
   "config_flow": true,
   "documentation": "https://github.com/xUniverse/ha-battery-storage-roi-history#readme",
@@ -8,5 +8,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/xUniverse/ha-battery-storage-roi-history/issues",
   "requirements": [],
-  "version": "1.1.2"
+  "version": "2.0.0"
 }
