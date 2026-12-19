@@ -97,7 +97,7 @@ class BatteryTests(IsolatedAsyncioTestCase):
         self.assertEqual(result["type"], "create_entry")
         await self.hass.async_block_till_done()
         self.assertEqual(self.identities(), self.ids)
-        self.assertEqual(float(self.state("net_benefit")), 26)
+        self.assertEqual(float(self.state("net_benefit")), 17.5)
 
     async def test_no_false_reset_and_recovery(self):
         await self.add()
@@ -154,3 +154,148 @@ class BatteryTests(IsolatedAsyncioTestCase):
         await self.add()
         self.assertEqual(self.state("inputs_ok"), "on")
         self.assertEqual(self.state("roi_date"), "unknown")
+
+    def price(self, value, unit="EUR/kWh"):
+        self.hass.states.async_set(
+            "input_number.test_tariff", str(value), {"unit_of_measurement": unit}
+        )
+
+    async def dynamic(self, value=0.30):
+        self.values.pop("grid_price_eur_per_kwh")
+        self.values["grid_price_entity"] = "input_number.test_tariff"
+        self.price(value)
+        await self.add()
+
+    async def settle(self):
+        await self.hass.async_block_till_done()
+        await self.entry.runtime_data.async_refresh()
+        await self.hass.async_block_till_done()
+        return self.entry.runtime_data.data
+
+    async def test_tariff_boundaries_in_one_tick_and_reload(self):
+        await self.dynamic()
+        self.meter(DISCHARGE, 90)
+        self.price(40, "ct/kWh")
+        self.meter(DISCHARGE, 92)
+        self.price(270.5, "EUR/MWh")
+        self.meter(DISCHARGE, 94)
+        data = await self.settle()
+        expected = 88 * 0.30 + 2 * 0.40 + 2 * 0.2705
+        self.assertAlmostEqual(data["avoided_eur"], expected)
+        self.assertAlmostEqual(data["net_benefit_eur"], expected - 8)
+        self.assertAlmostEqual(data["weighted_price"], expected / 92)
+        self.assertAlmostEqual(
+            data["money_eff_out_eur_per_kwh_out"], (expected - 8) / 92
+        )
+        self.assertAlmostEqual(
+            data["money_eff_in_eur_per_kwh_in"], (expected - 8) / 100
+        )
+        self.assertFalse(data["estimated"])
+        await self.hass.config_entries.async_reload(self.entry.entry_id)
+        self.assertEqual(self.identities(), self.ids)
+        self.meter(DISCHARGE, 95)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], expected + 0.2705)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], expected + 0.2705)
+
+    async def test_legacy_to_entity_and_back(self):
+        await self.add()
+        self.price(0.2705)
+        options = self.hass.config_entries.options
+        for changes in [
+            {"grid_price_entity": "input_number.test_tariff"},
+            {"grid_price_eur_per_kwh": 0.4},
+        ]:
+            form = await options.async_init(self.entry.entry_id)
+            result = await options.async_configure(
+                form["flow_id"], {**self.values, **changes}
+            )
+            self.assertEqual(result["type"], "create_entry")
+            await self.hass.async_block_till_done()
+            self.assertEqual(self.identities(), self.ids)
+            if "grid_price_entity" in changes:
+                self.assertAlmostEqual((await self.settle())["avoided_eur"], 25.5)
+                self.meter(DISCHARGE, 97)
+                self.assertAlmostEqual((await self.settle())["avoided_eur"], 28.205)
+        self.price(0.9)
+        self.meter(DISCHARGE, 99)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 29.005)
+
+    async def test_price_outage_zero_negative_and_meter_rollback(self):
+        await self.dynamic()
+        self.price("unavailable")
+        await self.hass.async_block_till_done()
+        self.assertEqual(self.state("inputs_ok"), "off")
+        self.meter(DISCHARGE, 90)
+        self.price(0)
+        self.meter(DISCHARGE, 92)
+        self.price(-0.15)
+        self.meter(DISCHARGE, 93)
+        data = await self.settle()
+        self.assertTrue(data["estimated"])
+        self.assertAlmostEqual(data["avoided_eur"], 88 * 0.30 - 0.15)
+        self.meter(DISCHARGE, 0)
+        self.assertFalse((await self.settle())["inputs_ok"])
+        self.meter(DISCHARGE, 94)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 88 * 0.30 - 0.3)
+
+    async def test_price_change_during_meter_gap(self):
+        await self.dynamic()
+        self.meter(DISCHARGE, 88)
+        self.meter(DISCHARGE, "unavailable")
+        self.price(0.4)
+        self.meter(DISCHARGE, 91)
+        data = await self.settle()
+        self.assertTrue(data["estimated"])
+        self.assertAlmostEqual(data["avoided_eur"], 86 * 0.3 + 3 * 0.4)
+
+    async def test_price_unavailable_at_setup(self):
+        await self.dynamic("unavailable")
+        self.assertEqual(self.state("inputs_ok"), "off")
+        self.price("0,2705", "€/kWh")
+        await self.hass.async_block_till_done()
+        self.assertEqual(self.state("inputs_ok"), "on")
+        self.assertAlmostEqual(self.entry.runtime_data.data["avoided_eur"], 85 * 0.2705)
+
+    async def test_invalid_tariff(self):
+        self.price(10, "W")
+        flow = self.hass.config_entries.flow
+        form = await flow.async_init(DOMAIN, context={"source": "user"})
+        self.values.pop("grid_price_eur_per_kwh")
+        result = await flow.async_configure(form["flow_id"], self.values.copy())
+        self.assertEqual(result["errors"], {"base": "missing_price"})
+        result = await flow.async_configure(
+            form["flow_id"],
+            dict(self.values, grid_price_entity="input_number.test_tariff"),
+        )
+        self.assertEqual(result["errors"], {"base": "invalid_price"})
+        flow.async_abort(form["flow_id"])
+
+    async def test_changed_baseline_requires_confirmation(self):
+        await self.dynamic()
+        self.price(0.55)
+        await self.settle()
+        options = self.hass.config_entries.options
+        form = await options.async_init(self.entry.entry_id)
+        values = {**self.values, "baseline_discharged_kwh": 3}
+        result = await options.async_configure(form["flow_id"], values.copy())
+        self.assertEqual(result["errors"], {"base": "confirm_revaluation"})
+        self.assertAlmostEqual(self.entry.runtime_data.data["avoided_eur"], 25.5)
+        result = await options.async_configure(
+            form["flow_id"], dict(values, confirm_revaluation=True)
+        )
+        self.assertEqual(result["type"], "create_entry")
+        await self.hass.async_block_till_done()
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 84 * 0.55)
+
+    async def test_price_changed_while_offline(self):
+        await self.dynamic()
+        self.meter(DISCHARGE, 90)
+        await self.settle()
+        await self.hass.config_entries.async_unload(self.entry.entry_id)
+        self.meter(DISCHARGE, 92)
+        self.price(0.45)
+        await self.hass.config_entries.async_setup(self.entry.entry_id)
+        self.meter(DISCHARGE, 95)
+        data = await self.settle()
+        self.assertTrue(data["estimated"])
+        self.assertAlmostEqual(data["avoided_eur"], 90 * 0.30 + 3 * 0.45)
