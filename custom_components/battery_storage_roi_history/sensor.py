@@ -46,7 +46,7 @@ async def async_setup_entry(
 
 
 class BaseRoiSensor(SensorEntity):
-    _attr_has_entity_name = False
+    _attr_has_entity_name = True
 
     def __init__(self, coordinator: RoiCoordinator, entry: ConfigEntry):
         self.coordinator = coordinator
@@ -80,12 +80,10 @@ class BaseRoiSensor(SensorEntity):
     def _handle_coordinator_update(self):
         self.async_write_ha_state()
 
-    @property
-    def _prefix(self) -> str:
-        return self.entry.title or "Marstek ROI History"
-
 
 class RoiSummarySensor(BaseRoiSensor):
+    _attr_translation_key = "roi_summary"
+
     @property
     def extra_state_attributes(self):
         d = self.coordinator.data or {}
@@ -99,10 +97,6 @@ class RoiSummarySensor(BaseRoiSensor):
         }
 
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} ROI Summary"
 
     @property
     def icon(self) -> str:
@@ -123,11 +117,8 @@ class RoiSummarySensor(BaseRoiSensor):
 
 
 class EfficiencySensor(BaseRoiSensor):
+    _attr_translation_key = "efficiency"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Efficiency"
 
     @property
     def icon(self) -> str:
@@ -148,11 +139,8 @@ class EfficiencySensor(BaseRoiSensor):
 
 
 class DaysSensor(BaseRoiSensor):
+    _attr_translation_key = "days"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Days in Operation"
 
     @property
     def icon(self) -> str:
@@ -173,11 +161,8 @@ class DaysSensor(BaseRoiSensor):
 
 
 class SavingsSensor(BaseRoiSensor):
+    _attr_translation_key = "savings_gross"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Avoided Grid Costs"
 
     @property
     def icon(self) -> str:
@@ -198,11 +183,8 @@ class SavingsSensor(BaseRoiSensor):
 
 
 class OpportunitySensor(BaseRoiSensor):
+    _attr_translation_key = "opportunity"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Opportunity Costs"
 
     @property
     def icon(self) -> str:
@@ -223,11 +205,8 @@ class OpportunitySensor(BaseRoiSensor):
 
 
 class NetBenefitSensor(BaseRoiSensor):
+    _attr_translation_key = "net_benefit"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Net Benefit"
 
     @property
     def icon(self) -> str:
@@ -248,11 +227,8 @@ class NetBenefitSensor(BaseRoiSensor):
 
 
 class NetDailySensor(BaseRoiSensor):
+    _attr_translation_key = "net_daily"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Net Benefit per Day"
 
     @property
     def icon(self) -> str:
@@ -273,11 +249,8 @@ class NetDailySensor(BaseRoiSensor):
 
 
 class RoidaysSensor(BaseRoiSensor):
+    _attr_translation_key = "roi_days"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} ROI Days Remaining"
 
     @property
     def icon(self) -> str:
@@ -298,9 +271,7 @@ class RoidaysSensor(BaseRoiSensor):
 
 
 class RoiDateSensor(BaseRoiSensor):
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} ROI Date"
+    _attr_translation_key = "roi_date"
 
     @property
     def icon(self) -> str:
@@ -327,9 +298,7 @@ class RoiDateSensor(BaseRoiSensor):
 
 
 class ChargedSinceStartSensor(BaseRoiSensor):
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Charged since Start"
+    _attr_translation_key = "charged_since_start"
 
     @property
     def icon(self) -> str:
@@ -358,9 +327,7 @@ class ChargedSinceStartSensor(BaseRoiSensor):
 
 
 class DischargedSinceStartSensor(BaseRoiSensor):
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Discharged since Start"
+    _attr_translation_key = "discharged_since_start"
 
     @property
     def icon(self) -> str:
@@ -389,11 +356,8 @@ class DischargedSinceStartSensor(BaseRoiSensor):
 
 
 class MoneyEffOutSensor(BaseRoiSensor):
+    _attr_translation_key = "money_eff_out"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Money Efficiency (per kWh_out)"
 
     @property
     def icon(self) -> str:
@@ -415,11 +379,8 @@ class MoneyEffOutSensor(BaseRoiSensor):
 
 
 class MoneyEffInSensor(BaseRoiSensor):
+    _attr_translation_key = "money_eff_in"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Money Efficiency (per kWh_in)"
 
     @property
     def icon(self) -> str:
@@ -441,11 +402,8 @@ class MoneyEffInSensor(BaseRoiSensor):
 
 
 class SpecificNetYieldSensor(BaseRoiSensor):
+    _attr_translation_key = "sny"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Specific Net Yield"
 
     @property
     def icon(self) -> str:
@@ -467,11 +425,8 @@ class SpecificNetYieldSensor(BaseRoiSensor):
 
 
 class CyclesPerDaySensor(BaseRoiSensor):
+    _attr_translation_key = "cycles_per_day"
     _attr_state_class = SensorStateClass.MEASUREMENT
-
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Cycles per Day"
 
     @property
     def icon(self) -> str:
@@ -493,9 +448,7 @@ class CyclesPerDaySensor(BaseRoiSensor):
 
 
 class CapacitySensor(BaseRoiSensor):
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Battery Usable Capacity"
+    _attr_translation_key = "capacity"
 
     @property
     def icon(self) -> str:
@@ -516,9 +469,7 @@ class CapacitySensor(BaseRoiSensor):
 
 
 class StartDateSensor(BaseRoiSensor):
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Start Date"
+    _attr_translation_key = "start_date"
 
     @property
     def icon(self) -> str:

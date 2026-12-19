@@ -14,7 +14,7 @@ async def async_setup_entry(hass, entry: ConfigEntry, async_add_entities):
 
 
 class BaseRoiBinary(BinarySensorEntity):
-    _attr_has_entity_name = False
+    _attr_has_entity_name = True
 
     def __init__(self, coordinator: DataUpdateCoordinator, entry: ConfigEntry):
         self.coordinator = coordinator
@@ -42,15 +42,9 @@ class BaseRoiBinary(BinarySensorEntity):
     def _handle_coordinator_update(self):
         self.async_write_ha_state()
 
-    @property
-    def _prefix(self) -> str:
-        return self.entry.title or "Marstek ROI History"
-
 
 class InputsOkBinarySensor(BaseRoiBinary):
-    @property
-    def name(self) -> str:
-        return f"{self._prefix} Inputs OK"
+    _attr_translation_key = "inputs_ok"
 
     @property
     def unique_id(self) -> str:

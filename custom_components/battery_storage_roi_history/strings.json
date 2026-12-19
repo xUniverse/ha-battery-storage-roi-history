@@ -58,5 +58,79 @@
       "missing_price": "Select a price entity or enter a fixed price.",
       "confirm_revaluation": "A new discharge baseline discards previous pricing. Confirm the reset or keep the current baseline."
     }
+  },
+  "entity": {
+    "sensor": {
+      "roi_summary": {
+        "name": "ROI Summary",
+        "state_attributes": {
+          "grid_price_entity": {
+            "name": "Grid price entity"
+          },
+          "current_grid_price_eur_per_kwh": {
+            "name": "Current grid price (€/kWh)"
+          },
+          "weighted_grid_price_eur_per_kwh": {
+            "name": "Weighted grid price (€/kWh)"
+          },
+          "estimated_price_intervals": {
+            "name": "Includes estimated price intervals"
+          }
+        }
+      },
+      "efficiency": {
+        "name": "Efficiency"
+      },
+      "days": {
+        "name": "Days in Operation"
+      },
+      "savings_gross": {
+        "name": "Avoided Grid Costs"
+      },
+      "opportunity": {
+        "name": "Opportunity Costs"
+      },
+      "net_benefit": {
+        "name": "Net Benefit"
+      },
+      "net_daily": {
+        "name": "Net Benefit per Day"
+      },
+      "roi_days": {
+        "name": "ROI Days Remaining"
+      },
+      "roi_date": {
+        "name": "ROI Date"
+      },
+      "charged_since_start": {
+        "name": "Charged since Start"
+      },
+      "discharged_since_start": {
+        "name": "Discharged since Start"
+      },
+      "money_eff_out": {
+        "name": "Money Efficiency (per kWh_out)"
+      },
+      "money_eff_in": {
+        "name": "Money Efficiency (per kWh_in)"
+      },
+      "sny": {
+        "name": "Specific Net Yield"
+      },
+      "cycles_per_day": {
+        "name": "Cycles per Day"
+      },
+      "capacity": {
+        "name": "Battery Usable Capacity"
+      },
+      "start_date": {
+        "name": "Start Date"
+      }
+    },
+    "binary_sensor": {
+      "inputs_ok": {
+        "name": "Inputs OK"
+      }
+    }
   }
 }
