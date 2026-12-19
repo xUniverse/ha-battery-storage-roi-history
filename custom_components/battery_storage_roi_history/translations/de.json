@@ -2,53 +2,61 @@
   "config": {
     "step": {
       "user": {
-        "title": "Battery Storage ROI History",
-        "description": "Berechnet Wirkungsgrad, Ersparnis und ROI aus deinen kumulativen Lade-/Entladesensoren.",
+        "title": "Marstek ROI History",
+        "description": "Wähle eine Preisentität oder gib einen Festpreis ein. Die Entität hat Vorrang. Ein neuer Preis gilt nur für künftige Entladung. Änderungen am Entlade-Startstand starten die Bewertung neu.",
         "data": {
           "name": "Systemname (z. B. „Kellerakku“)",
           "start_date": "Inbetriebnahmedatum",
           "install_cost_eur": "Installationskosten (€)",
-          "grid_price_eur_per_kwh": "Bezugspreis (€ / kWh)",
+          "grid_price_eur_per_kwh": "Festpreis ohne Preisentität (€/kWh)",
           "feedin_price_eur_per_kwh": "Einspeisevergütung (€ / kWh)",
           "charged_kwh_entity": "Sensor: Gesamt geladen (kWh, kumulativ)",
           "discharged_kwh_entity": "Sensor: Gesamt entladen (kWh, kumulativ)",
           "baseline_charged_kwh": "Zählerstand zum Start (geladen, kWh)",
           "baseline_discharged_kwh": "Zählerstand zum Start (entladen, kWh)",
           "usable_capacity_kwh": "Nutzbare Kapazität (kWh)",
-          "inclusive_days": "Starttag inklusiv zählen"
+          "inclusive_days": "Starttag inklusiv zählen",
+          "grid_price_entity": "Bezugspreis aus Entität (€/kWh, ct/kWh oder €/MWh)"
         }
       }
     },
     "error": {
       "invalid_date": "Wähle ein gültiges Datum bis einschließlich heute.",
       "same_sensor": "Wähle zwei unterschiedliche Zähler.",
-      "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh."
+      "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh.",
+      "invalid_price": "Wähle eine Preisentität in €/kWh, ct/kWh oder €/MWh.",
+      "missing_price": "Wähle eine Preisentität oder gib einen Festpreis ein."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Battery Storage ROI History – Einstellungen",
-        "description": "Ändere die Berechnungswerte jederzeit. Änderungen werden nach dem Speichern übernommen.",
+        "title": "Marstek ROI History – Einstellungen",
+        "description": "Wähle eine Preisentität oder gib einen Festpreis ein. Die Entität hat Vorrang. Ein neuer Preis gilt nur für künftige Entladung. Änderungen am Entlade-Startstand starten die Bewertung neu.",
         "data": {
           "name": "Systemname (z. B. „Kellerakku“)",
           "start_date": "Inbetriebnahmedatum",
           "install_cost_eur": "Installationskosten (€)",
-          "grid_price_eur_per_kwh": "Bezugspreis (€ / kWh)",
+          "grid_price_eur_per_kwh": "Festpreis ohne Preisentität (€/kWh)",
           "feedin_price_eur_per_kwh": "Einspeisevergütung (€ / kWh)",
           "charged_kwh_entity": "Sensor: Gesamt geladen (kWh, kumulativ)",
           "discharged_kwh_entity": "Sensor: Gesamt entladen (kWh, kumulativ)",
           "baseline_charged_kwh": "Zählerstand zum Start (geladen, kWh)",
           "baseline_discharged_kwh": "Zählerstand zum Start (entladen, kWh)",
           "usable_capacity_kwh": "Nutzbare Kapazität (kWh)",
-          "inclusive_days": "Starttag inklusiv zählen"
+          "inclusive_days": "Starttag inklusiv zählen",
+          "grid_price_entity": "Bezugspreis aus Entität (€/kWh, ct/kWh oder €/MWh)",
+          "confirm_revaluation": "Nur bei geändertem Entlade-Startstand die bisherige Preisberechnung zurücksetzen"
         }
       }
     },
     "error": {
       "invalid_date": "Wähle ein gültiges Datum bis einschließlich heute.",
       "same_sensor": "Wähle zwei unterschiedliche Zähler.",
-      "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh."
+      "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh.",
+      "invalid_price": "Wähle eine Preisentität in €/kWh, ct/kWh oder €/MWh.",
+      "missing_price": "Wähle eine Preisentität oder gib einen Festpreis ein.",
+      "confirm_revaluation": "Der neue Entlade-Startstand ersetzt die bisherige Preisberechnung. Bestätige das Zurücksetzen oder behalte den alten Startstand."
     }
   }
 }
