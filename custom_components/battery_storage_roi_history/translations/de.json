@@ -58,5 +58,79 @@
       "missing_price": "Wähle eine Preisentität oder gib einen Festpreis ein.",
       "confirm_revaluation": "Der neue Entlade-Startstand ersetzt die bisherige Preisberechnung. Bestätige das Zurücksetzen oder behalte den alten Startstand."
     }
+  },
+  "entity": {
+    "sensor": {
+      "roi_summary": {
+        "name": "Amortisationsübersicht",
+        "state_attributes": {
+          "grid_price_entity": {
+            "name": "Preisentität"
+          },
+          "current_grid_price_eur_per_kwh": {
+            "name": "Aktueller Bezugspreis (€/kWh)"
+          },
+          "weighted_grid_price_eur_per_kwh": {
+            "name": "Gewichteter Bezugspreis (€/kWh)"
+          },
+          "estimated_price_intervals": {
+            "name": "Enthält geschätzte Preiszeiträume"
+          }
+        }
+      },
+      "efficiency": {
+        "name": "Wirkungsgrad"
+      },
+      "days": {
+        "name": "Betriebstage"
+      },
+      "savings_gross": {
+        "name": "Vermiedene Strombezugskosten"
+      },
+      "opportunity": {
+        "name": "Entgangene Einspeisevergütung"
+      },
+      "net_benefit": {
+        "name": "Nettoersparnis"
+      },
+      "net_daily": {
+        "name": "Durchschnittliche Nettoersparnis pro Tag"
+      },
+      "roi_days": {
+        "name": "Tage bis zur Amortisation"
+      },
+      "roi_date": {
+        "name": "Voraussichtliches Amortisationsdatum"
+      },
+      "charged_since_start": {
+        "name": "Geladene Energie seit Start"
+      },
+      "discharged_since_start": {
+        "name": "Entladene Energie seit Start"
+      },
+      "money_eff_out": {
+        "name": "Nettoersparnis je entladener kWh"
+      },
+      "money_eff_in": {
+        "name": "Nettoersparnis je geladener kWh"
+      },
+      "sny": {
+        "name": "Tägliche Nettoersparnis je kWh Speicherkapazität"
+      },
+      "cycles_per_day": {
+        "name": "Vollzyklen pro Tag"
+      },
+      "capacity": {
+        "name": "Nutzbare Speicherkapazität"
+      },
+      "start_date": {
+        "name": "Startdatum"
+      }
+    },
+    "binary_sensor": {
+      "inputs_ok": {
+        "name": "Eingangswerte gültig"
+      }
+    }
   }
 }
