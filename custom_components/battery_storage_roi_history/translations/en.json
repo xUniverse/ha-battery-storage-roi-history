@@ -1,0 +1,54 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Battery Storage ROI History",
+        "description": "Calculates efficiency, savings and ROI from your cumulative charge/discharge sensors.",
+        "data": {
+          "name": "System name (e.g. 'Basement Battery')",
+          "start_date": "Commissioning date",
+          "install_cost_eur": "Installation cost (€)",
+          "grid_price_eur_per_kwh": "Grid price (€ / kWh)",
+          "feedin_price_eur_per_kwh": "Feed-in tariff (€ / kWh)",
+          "charged_kwh_entity": "Sensor: Total charged (kWh, cumulative)",
+          "discharged_kwh_entity": "Sensor: Total discharged (kWh, cumulative)",
+          "baseline_charged_kwh": "Initial meter @ start (charged, kWh)",
+          "baseline_discharged_kwh": "Initial meter @ start (discharged, kWh)",
+          "usable_capacity_kwh": "Usable capacity (kWh)",
+          "inclusive_days": "Count start day inclusively"
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Choose a valid date no later than today.",
+      "same_sensor": "Select two different meters.",
+      "invalid_meter": "Select two cumulative energy meters in kWh."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Battery Storage ROI History – Settings",
+        "description": "Edit calculation inputs at any time. Changes are applied after saving.",
+        "data": {
+          "name": "System name (e.g. 'Basement Battery')",
+          "start_date": "Commissioning date",
+          "install_cost_eur": "Installation cost (€)",
+          "grid_price_eur_per_kwh": "Grid price (€ / kWh)",
+          "feedin_price_eur_per_kwh": "Feed-in tariff (€ / kWh)",
+          "charged_kwh_entity": "Sensor: Total charged (kWh, cumulative)",
+          "discharged_kwh_entity": "Sensor: Total discharged (kWh, cumulative)",
+          "baseline_charged_kwh": "Initial meter @ start (charged, kWh)",
+          "baseline_discharged_kwh": "Initial meter @ start (discharged, kWh)",
+          "usable_capacity_kwh": "Usable capacity (kWh)",
+          "inclusive_days": "Count start day inclusively"
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Choose a valid date no later than today.",
+      "same_sensor": "Select two different meters.",
+      "invalid_meter": "Select two cumulative energy meters in kWh."
+    }
+  }
+}

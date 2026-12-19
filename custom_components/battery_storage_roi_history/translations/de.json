@@ -1,0 +1,54 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Battery Storage ROI History",
+        "description": "Berechnet Wirkungsgrad, Ersparnis und ROI aus deinen kumulativen Lade-/Entladesensoren.",
+        "data": {
+          "name": "Systemname (z. B. „Kellerakku“)",
+          "start_date": "Inbetriebnahmedatum",
+          "install_cost_eur": "Installationskosten (€)",
+          "grid_price_eur_per_kwh": "Bezugspreis (€ / kWh)",
+          "feedin_price_eur_per_kwh": "Einspeisevergütung (€ / kWh)",
+          "charged_kwh_entity": "Sensor: Gesamt geladen (kWh, kumulativ)",
+          "discharged_kwh_entity": "Sensor: Gesamt entladen (kWh, kumulativ)",
+          "baseline_charged_kwh": "Zählerstand zum Start (geladen, kWh)",
+          "baseline_discharged_kwh": "Zählerstand zum Start (entladen, kWh)",
+          "usable_capacity_kwh": "Nutzbare Kapazität (kWh)",
+          "inclusive_days": "Starttag inklusiv zählen"
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Wähle ein gültiges Datum bis einschließlich heute.",
+      "same_sensor": "Wähle zwei unterschiedliche Zähler.",
+      "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Battery Storage ROI History – Einstellungen",
+        "description": "Ändere die Berechnungswerte jederzeit. Änderungen werden nach dem Speichern übernommen.",
+        "data": {
+          "name": "Systemname (z. B. „Kellerakku“)",
+          "start_date": "Inbetriebnahmedatum",
+          "install_cost_eur": "Installationskosten (€)",
+          "grid_price_eur_per_kwh": "Bezugspreis (€ / kWh)",
+          "feedin_price_eur_per_kwh": "Einspeisevergütung (€ / kWh)",
+          "charged_kwh_entity": "Sensor: Gesamt geladen (kWh, kumulativ)",
+          "discharged_kwh_entity": "Sensor: Gesamt entladen (kWh, kumulativ)",
+          "baseline_charged_kwh": "Zählerstand zum Start (geladen, kWh)",
+          "baseline_discharged_kwh": "Zählerstand zum Start (entladen, kWh)",
+          "usable_capacity_kwh": "Nutzbare Kapazität (kWh)",
+          "inclusive_days": "Starttag inklusiv zählen"
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Wähle ein gültiges Datum bis einschließlich heute.",
+      "same_sensor": "Wähle zwei unterschiedliche Zähler.",
+      "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh."
+    }
+  }
+}
