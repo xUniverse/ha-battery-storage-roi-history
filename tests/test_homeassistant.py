@@ -299,3 +299,74 @@ class BatteryTests(IsolatedAsyncioTestCase):
         data = await self.settle()
         self.assertTrue(data["estimated"])
         self.assertAlmostEqual(data["avoided_eur"], 90 * 0.30 + 3 * 0.45)
+
+    async def test_german_names_and_price_attributes(self):
+        import json
+        from pathlib import Path
+
+        await self.add()
+        directory = Path(__file__).resolve().parents[1] / "custom_components" / DOMAIN
+        de = json.loads(
+            (directory / "translations/de.json").read_text(encoding="utf-8")
+        )["entity"]
+        en = json.loads(
+            (directory / "translations/en.json").read_text(encoding="utf-8")
+        )["entity"]
+        self.assertEqual(set(self.ids), set(de["sensor"]) | set(de["binary_sensor"]))
+        self.assertEqual(de["sensor"]["efficiency"]["name"], "Wirkungsgrad")
+        self.assertEqual(
+            de["binary_sensor"]["inputs_ok"]["name"], "Eingangswerte gültig"
+        )
+        for key, eid in self.ids.items():
+            domain = eid.split(".")[0]
+            label = de[domain][key]["name"]
+            self.assertNotEqual(label, en[domain][key]["name"])
+            self.assertEqual(self.hass.states.get(eid).name, f"Test battery {label}")
+            self.assertEqual(
+                er.async_get(self.hass).async_get(eid).translation_key, key
+            )
+        translations = de["sensor"]["roi_summary"]["state_attributes"]
+        self.assertEqual(len(translations), 4)
+        self.assertTrue(
+            set(translations)
+            <= set(self.hass.states.get(self.ids["roi_summary"]).attributes)
+        )
+
+    async def test_english_names(self):
+        self.hass.config.language = "en"
+        await self.add()
+        for key, label in (
+            ("roi_summary", "ROI Summary"),
+            ("efficiency", "Efficiency"),
+            ("inputs_ok", "Inputs OK"),
+        ):
+            self.assertEqual(
+                self.hass.states.get(self.ids[key]).name, f"Test battery {label}"
+            )
+
+    async def test_custom_label_and_registry_ids_survive_reload(self):
+        await self.add()
+        registry = er.async_get(self.hass)
+        eid = self.ids["efficiency"]
+        registry.async_update_entity(eid, name="Mein Speicher")
+        await self.hass.async_block_till_done()
+        await self.hass.config_entries.async_reload(self.entry.entry_id)
+        await self.hass.async_block_till_done()
+        self.assertEqual(self.identities(), self.ids)
+        self.assertEqual(registry.async_get(eid).name, "Mein Speicher")
+        self.assertEqual(registry.async_get(eid).original_name, "Wirkungsgrad")
+
+    async def test_listed_under_integrations(self):
+        descriptions = await loader.async_get_integration_descriptions(self.hass)
+        custom = descriptions["custom"]
+        self.assertNotIn(DOMAIN, custom["helper"])
+        info = custom["integration"][DOMAIN]
+        self.assertEqual(info["integration_type"], "service")
+        self.assertEqual(info["name"], "Marstek ROI History")
+        self.assertTrue(info["config_flow"])
+        self.assertIn(DOMAIN, await loader.async_get_config_flows(self.hass))
+        self.assertNotIn(
+            DOMAIN, await loader.async_get_config_flows(self.hass, "helper")
+        )
+        await self.add()
+        self.assertEqual(len(self.hass.config_entries.async_entries(DOMAIN)), 1)
