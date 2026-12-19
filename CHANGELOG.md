@@ -1,4 +1,12 @@
-# Battery Storage ROI History
+# Marstek ROI History
+
+## 2.0.0
+
+- Renamed Battery Storage ROI History while preserving the repository, integration domain, config entries and entity unique IDs.
+- Select a grid price entity during setup or in options. Fixed rates remain supported.
+- Value new discharge using the active tariff. Store cumulative avoided costs, meter reading and rate locally across reloads. No retrospective tariff lookup.
+- Report current and weighted rates and flag estimated intervals on ROI Summary. Require confirmation before resetting pricing with a different discharge baseline.
+- Include 14 integration tests covering tariff transitions, input gaps, reload, options and statistics metadata.
 
 ## 1.1.2
 
