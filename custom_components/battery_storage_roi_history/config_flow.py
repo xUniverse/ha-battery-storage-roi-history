@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from math import isfinite
+from uuid import uuid4
 
 try:
     import probatio as vol
@@ -26,8 +27,10 @@ from .const import (
     CONF_PRICE_ENTITY,
     CONF_START_DATE,
     CONF_USABLE_CAPACITY,
+    CONF_VALUATION_RESET,
     DOMAIN,
 )
+from .coordinator import meter_id
 from .pricing import price_in_eur
 
 DATE_PATTERNS = [
@@ -252,6 +255,15 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class BatteryRoiOptionsFlow(config_entries.OptionsFlow):
     """Edit calculation inputs after initial setup."""
 
+    def _meter_replaced(self, previous, values):
+        """A renamed entity is still the same meter."""
+        new = values[CONF_DISCHARGED_ENTITY]
+        if new == previous[CONF_DISCHARGED_ENTITY]:
+            return False
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        valuation = coordinator.valuation if coordinator else None
+        return valuation is None or valuation.meter != meter_id(self.hass, new)
+
     async def async_step_init(self, user_input=None):
         errors = {}
         if user_input is not None:
@@ -262,16 +274,19 @@ class BatteryRoiOptionsFlow(config_entries.OptionsFlow):
             else:
                 previous = {**self.config_entry.data, **self.config_entry.options}
                 confirmed = values.pop("confirm_revaluation", False)
-                if (
+                if not confirmed and (
                     values[CONF_BASELINE_DISCHARGED]
                     != _num(previous.get(CONF_BASELINE_DISCHARGED))
-                    and not confirmed
+                    or self._meter_replaced(previous, values)
                 ):
                     return self.async_show_form(
                         step_id="init",
                         data_schema=_schema(user_input, options=True),
                         errors={"base": "confirm_revaluation"},
                     )
+                values[CONF_VALUATION_RESET] = (
+                    uuid4().hex if confirmed else previous.get(CONF_VALUATION_RESET)
+                )
                 title = values.pop(CONF_NAME, self.config_entry.title)
                 if title != self.config_entry.title:
                     self.hass.config_entries.async_update_entry(

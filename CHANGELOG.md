@@ -1,5 +1,12 @@
 # Marstek ROI History
 
+## Unreleased
+
+- Ignore implausible upward jumps of the discharge meter instead of storing them. Sensors recover with the next valid reading.
+- Require confirmation before switching to a different discharge meter. Renamed registered entities keep their valuation. The valuation can also be reset without changing the baseline.
+- Stop marking prices as estimated when the price source merely loads late after a restart and the price is unchanged.
+- Existing stored valuations are kept. Going back to 2.1.0 afterwards requires a backup because it cannot read the extended data.
+
 ## 2.1.0
 
 - Show Marstek ROI History under Integrations in the solar and batteries category. Existing entries keep the same domain and no new setup is required.

@@ -2,10 +2,13 @@
 
 import asyncio
 import tempfile
+from datetime import timedelta
 from unittest import IsolatedAsyncioTestCase
+from unittest.mock import patch
 
 from homeassistant import bootstrap, config_entries, core, loader
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.storage import Store
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
@@ -370,3 +373,135 @@ class BatteryTests(IsolatedAsyncioTestCase):
         )
         await self.add()
         self.assertEqual(len(self.hass.config_entries.async_entries(DOMAIN)), 1)
+
+    async def configure(self, **changes):
+        options = self.hass.config_entries.options
+        form = await options.async_init(self.entry.entry_id)
+        result = await options.async_configure(
+            form["flow_id"], {**self.values, **changes}
+        )
+        await self.hass.async_block_till_done()
+        if result["type"] == "form":
+            options.async_abort(form["flow_id"])
+        return result
+
+    async def test_discharge_spike_is_ignored(self):
+        await self.add()
+        self.meter(DISCHARGE, 8700)
+        self.assertFalse((await self.settle())["inputs_ok"])
+        self.meter(DISCHARGE, 88)
+        data = await self.settle()
+        self.assertTrue(data["inputs_ok"])
+        self.assertAlmostEqual(data["avoided_eur"], 86 * 0.30)
+
+    async def test_discharge_spike_after_reload_is_ignored(self):
+        await self.add()
+        await self.hass.config_entries.async_unload(self.entry.entry_id)
+        self.meter(DISCHARGE, 8700)
+        await self.hass.config_entries.async_setup(self.entry.entry_id)
+        self.assertFalse((await self.settle())["inputs_ok"])
+        self.meter(DISCHARGE, 88)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 86 * 0.30)
+
+    async def test_large_increase_after_long_gap_is_accepted(self):
+        await self.add()
+        self.meter(DISCHARGE, "unavailable")
+        await self.settle()
+        later = dt_util.utcnow() + timedelta(days=10)
+        with patch.object(dt_util, "utcnow", return_value=later):
+            self.meter(DISCHARGE, 137)
+            data = await self.settle()
+        self.assertTrue(data["inputs_ok"])
+        self.assertAlmostEqual(data["avoided_eur"], 135 * 0.30)
+
+    async def test_stored_data_from_2_1_is_kept(self):
+        await self.add()
+        await self.hass.config_entries.async_unload(self.entry.entry_id)
+        store = Store(self.hass, 1, f"{DOMAIN}.{self.entry.entry_id}")
+        await store.async_save(
+            {
+                "baseline": 2.0,
+                "reading": 87.0,
+                "avoided": 20.0,
+                "rate": 0.3,
+                "estimated": False,
+                "price_gap": False,
+            }
+        )
+        self.meter(DISCHARGE, 187)
+        await self.hass.config_entries.async_setup(self.entry.entry_id)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 50)
+
+    async def test_changed_discharge_meter_requires_confirmation(self):
+        await self.add()
+        self.meter("sensor.new_meter", 20)
+        changes = {
+            "discharged_kwh_entity": "sensor.new_meter",
+            "grid_price_eur_per_kwh": 0.4,
+        }
+        result = await self.configure(**changes)
+        self.assertEqual(result.get("errors"), {"base": "confirm_revaluation"})
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 25.5)
+        result = await self.configure(**changes, confirm_revaluation=True)
+        self.assertEqual(result["type"], "create_entry")
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 18 * 0.4)
+        # Later edits must not restart the valuation again.
+        await self.configure(**{**changes, "grid_price_eur_per_kwh": 0.5})
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 18 * 0.4)
+
+    async def test_renamed_discharge_meter_keeps_valuation(self):
+        registry = er.async_get(self.hass)
+        self.hass.states.async_remove(DISCHARGE)
+        meter = registry.async_get_or_create(
+            "sensor", "test", "meter", suggested_object_id="test_discharge"
+        )
+        self.assertEqual(meter.entity_id, DISCHARGE)
+        self.meter(DISCHARGE, 87)
+        await self.add()
+        await self.configure(grid_price_eur_per_kwh=0.4)
+        registry.async_update_entity(DISCHARGE, new_entity_id="sensor.renamed")
+        self.hass.states.async_remove(DISCHARGE)
+        self.meter("sensor.renamed", 87)
+        await self.hass.config_entries.async_reload(self.entry.entry_id)
+        result = await self.configure(
+            discharged_kwh_entity="sensor.renamed", grid_price_eur_per_kwh=0.4
+        )
+        self.assertEqual(result["type"], "create_entry")
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 25.5)
+
+    async def test_confirmed_reset_with_same_baseline(self):
+        await self.add()
+        await self.configure(grid_price_eur_per_kwh=0.4)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 25.5)
+        await self.configure(grid_price_eur_per_kwh=0.4, confirm_revaluation=True)
+        self.assertAlmostEqual((await self.settle())["avoided_eur"], 85 * 0.4)
+
+    async def restart_without_price(self):
+        await self.dynamic()
+        await self.settle()
+        await self.hass.config_entries.async_unload(self.entry.entry_id)
+        self.price("unavailable")
+        self.meter(DISCHARGE, 88)
+        await self.hass.config_entries.async_setup(self.entry.entry_id)
+        await self.settle()
+
+    async def test_late_unchanged_price_after_restart_is_not_estimated(self):
+        await self.restart_without_price()
+        self.price(0.30)
+        data = await self.settle()
+        self.assertFalse(data["estimated"])
+        self.assertAlmostEqual(data["avoided_eur"], 86 * 0.30)
+
+    async def test_late_changed_price_after_two_restarts_is_estimated(self):
+        await self.restart_without_price()
+        await self.hass.config_entries.async_reload(self.entry.entry_id)
+        self.price(0.40)
+        self.assertTrue((await self.settle())["estimated"])
+
+    async def test_long_price_outage_after_restart_is_estimated(self):
+        await self.restart_without_price()
+        later = dt_util.utcnow() + timedelta(minutes=11)
+        with patch.object(dt_util, "utcnow", return_value=later):
+            await self.settle()
+            self.price(0.30)
+            self.assertTrue((await self.settle())["estimated"])

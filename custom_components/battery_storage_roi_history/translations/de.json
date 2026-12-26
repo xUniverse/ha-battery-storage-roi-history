@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Marstek ROI History",
-        "description": "Wähle eine Preisentität oder gib einen Festpreis ein. Die Entität hat Vorrang. Ein neuer Preis gilt nur für künftige Entladung. Änderungen am Entlade-Startstand starten die Bewertung neu.",
+        "description": "Wähle eine Preisentität oder gib einen Festpreis ein. Die Entität hat Vorrang. Ein neuer Preis gilt nur für künftige Entladung. Ein anderer Entladezähler oder Entlade-Startstand startet die Bewertung neu.",
         "data": {
           "name": "Systemname (z. B. „Kellerakku“)",
           "start_date": "Inbetriebnahmedatum",
@@ -32,7 +32,7 @@
     "step": {
       "init": {
         "title": "Marstek ROI History – Einstellungen",
-        "description": "Wähle eine Preisentität oder gib einen Festpreis ein. Die Entität hat Vorrang. Ein neuer Preis gilt nur für künftige Entladung. Änderungen am Entlade-Startstand starten die Bewertung neu.",
+        "description": "Wähle eine Preisentität oder gib einen Festpreis ein. Die Entität hat Vorrang. Ein neuer Preis gilt nur für künftige Entladung. Ein anderer Entladezähler oder Entlade-Startstand startet die Bewertung neu.",
         "data": {
           "name": "Systemname (z. B. „Kellerakku“)",
           "start_date": "Inbetriebnahmedatum",
@@ -46,7 +46,7 @@
           "usable_capacity_kwh": "Nutzbare Kapazität (kWh)",
           "inclusive_days": "Starttag inklusiv zählen",
           "grid_price_entity": "Bezugspreis aus Entität (€/kWh, ct/kWh oder €/MWh)",
-          "confirm_revaluation": "Nur bei geändertem Entlade-Startstand die bisherige Preisberechnung zurücksetzen"
+          "confirm_revaluation": "Bisherige Preisberechnung zurücksetzen (nötig bei neuem Entladezähler oder Entlade-Startstand)"
         }
       }
     },
@@ -56,7 +56,7 @@
       "invalid_meter": "Wähle zwei fortlaufende Energiezähler in kWh.",
       "invalid_price": "Wähle eine Preisentität in €/kWh, ct/kWh oder €/MWh.",
       "missing_price": "Wähle eine Preisentität oder gib einen Festpreis ein.",
-      "confirm_revaluation": "Der neue Entlade-Startstand ersetzt die bisherige Preisberechnung. Bestätige das Zurücksetzen oder behalte den alten Startstand."
+      "confirm_revaluation": "Ein neuer Entladezähler oder Entlade-Startstand ersetzt die bisherige Preisberechnung. Prüfe, ob der Startstand zum gewählten Zähler passt, und bestätige das Zurücksetzen. Oder behalte die alten Eingaben."
     }
   },
   "entity": {

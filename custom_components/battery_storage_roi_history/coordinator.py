@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -26,12 +27,21 @@ from .const import (
     CONF_PRICE_ENTITY,
     CONF_START_DATE,
     CONF_USABLE_CAPACITY,
+    CONF_VALUATION_RESET,
     DOMAIN,
 )
 from .pricing import Valuation, price_in_eur
 
 _LOGGER = logging.getLogger(__name__)
 UPDATE_INTERVAL = timedelta(minutes=5)
+# Price sources may load later than the meters after a restart.
+STARTUP_GRACE = timedelta(minutes=10)
+
+
+def meter_id(hass, entity_id):
+    """Return an ID that survives renaming, if the meter is registered."""
+    entry = er.async_get(hass).async_get(entity_id)
+    return entry.id if entry else entity_id
 
 
 def _num_state(state_obj):
@@ -70,14 +80,25 @@ class RoiCoordinator(DataUpdateCoordinator):
         self.valuation = None
         self.source = {}
         self.restored = False
+        self.starting_until = None
         self.unsub = None
 
     async def async_prepare(self):
         saved = await self.store.async_load()
         base = _num_cfg(self.settings.get(CONF_BASELINE_DISCHARGED))
-        if saved and saved["baseline"] == base:
+        if (
+            saved
+            and saved["baseline"] == base
+            and saved.get("reset") == self.settings.get(CONF_VALUATION_RESET)
+        ):
             self.valuation = Valuation(**saved)
+            if self.valuation.meter is None:
+                self.valuation.meter = meter_id(
+                    self.hass, self.settings[CONF_DISCHARGED_ENTITY]
+                )
             self.restored = True
+            if not self.valuation.price_gap:
+                self.starting_until = dt_util.utcnow() + STARTUP_GRACE
         ids = [
             self.settings[CONF_CHARGED_ENTITY],
             self.settings[CONF_DISCHARGED_ENTITY],
@@ -125,25 +146,47 @@ class RoiCoordinator(DataUpdateCoordinator):
         if self.valuation is None:
             if price is None:
                 return None
-            self.valuation = Valuation(base, base, 0.0, float(price))
-            changed = True
+            self.valuation = Valuation(
+                base,
+                base,
+                0.0,
+                float(price),
+                meter=meter_id(self.hass, s[CONF_DISCHARGED_ENTITY]),
+                reset=s.get(CONF_VALUATION_RESET),
+            )
+            before = None
         else:
-            changed = False
+            before = self._tariff_state()
         value = self.valuation
+        now = dt_util.utcnow()
+        if reading is not None and not value.plausible(
+            reading, now.timestamp(), _num_cfg(s.get(CONF_USABLE_CAPACITY, 5.12))
+        ):
+            reading = None
+        if self.starting_until and now >= self.starting_until:
+            self.starting_until = None
         if self.restored and reading is not None:
-            if reading > value.reading and price != value.rate:
+            if (
+                price is not None
+                and reading > value.reading
+                and price != value.rate
+            ):
                 value.estimated = True
             self.restored = False
-        changed = (
-            changed
-            or value.price_gap != (price is None)
-            or (price is not None and value.rate != price)
+        value.advance(
+            reading, price, now.timestamp(), starting=self.starting_until is not None
         )
-        value.advance(reading, price)
+        if price is not None:
+            self.starting_until = None
+        changed = before != self._tariff_state()
         if changed or periodic:
             # Persist tariff boundaries promptly, batch regular meter checkpoints.
             self.store.async_delay_save(lambda: asdict(value), 0 if changed else 2)
         return price
+
+    def _tariff_state(self):
+        value = self.valuation
+        return value.rate, value.price_gap, value.pending, value.estimated
 
     async def _async_update_data(self):
         # Dispatch queued state events in their original order before polling.
@@ -170,7 +213,8 @@ class RoiCoordinator(DataUpdateCoordinator):
             or discharged_total is None
             or s[CONF_CHARGED_ENTITY] == s[CONF_DISCHARGED_ENTITY]
             or charged_total < baseline_charged
-            or discharged_total < self.valuation.reading
+            # Accepted readings are already in the valuation.
+            or discharged_total != self.valuation.reading
             or discharged_total < baseline_discharged
             or (
                 self.last_valid is not None
