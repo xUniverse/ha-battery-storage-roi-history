@@ -8,6 +8,14 @@
 
 **Was spart dein Batteriespeicher seit der Inbetriebnahme?** Aus zwei Energiezählern in Home Assistant berechnet die Integration alle fünf Minuten die Ersparnis, den Wirkungsgrad und die voraussichtliche Amortisation. Die Berechnung läuft lokal. Sie steuert den Speicher nicht und benötigt keinen eigenen Cloud-Zugang.
 
+### Neu in Version 2.2
+
+- Einzelne unplausibel hohe Werte des Entladezählers verfälschen die Ersparnis nicht mehr und blockieren keine späteren Messwerte.
+- Ein Wechsel des Entladezählers muss bestätigt werden. Die Preisberechnung lässt sich unter **Konfigurieren** auch einzeln zurücksetzen.
+- Ein verspäteter, unveränderter Preis nach einem Neustart gilt nicht mehr als Schätzung.
+
+**Update von 2.1** – Erstelle zuerst eine Sicherung. Aktualisiere über HACS und starte Home Assistant neu. Behalte den vorhandenen Eintrag. Die gespeicherte Tarifberechnung wird übernommen. Version 2.1 kann sie danach nicht mehr lesen.
+
 ### Neu in Version 2.1
 
 **Marstek ROI History** erscheint jetzt unter **Einstellungen → Geräte & Dienste → Integrationen**. Der bisherige Eintrag aus **Helfer** wird nach dem Neustart dort angezeigt. Bitte den vorhandenen Eintrag behalten. Eine erneute Einrichtung ist nicht erforderlich.
@@ -75,6 +83,8 @@ Die Integration verarbeitet Preisänderungen sofort anhand des zuletzt gemeldete
 ## English
 
 **How much has your battery saved?** This local Home Assistant integration estimates net savings, efficiency and payback every five minutes. It reads existing sensors and sends no commands to your battery.
+
+**Upgrading from 2.1** – Back up first, update via HACS and restart Home Assistant. Keep the existing entry. Stored savings are preserved, but version 2.1 cannot read them after the update.
 
 **Upgrading from 2.0** – Update via HACS and restart Home Assistant. Find the existing entry under **Settings → Devices & services → Integrations**. It was listed under **Helpers** in 2.0. Keep it and avoid adding a duplicate. All 18 entities and the four ROI Summary attribute labels support German and English. Existing entity IDs, units, custom names and accumulated savings are preserved.
 

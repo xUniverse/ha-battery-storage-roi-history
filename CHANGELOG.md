@@ -1,6 +1,6 @@
 # Marstek ROI History
 
-## Unreleased
+## 2.2.0
 
 - Ignore implausible upward jumps of the discharge meter instead of storing them. Sensors recover with the next valid reading.
 - Require confirmation before switching to a different discharge meter. Renamed registered entities keep their valuation. The valuation can also be reset without changing the baseline.
